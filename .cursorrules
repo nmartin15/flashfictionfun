@@ -1,0 +1,9 @@
+# Flash Fiction Pipeline - Cursor Rules
+
+**This file references [CODING_STANDARDS.md](CODING_STANDARDS.md) as the single source of truth.**
+
+Cursor AI must read and follow all standards defined in [CODING_STANDARDS.md](CODING_STANDARDS.md).
+
+**Key principle:** All coding standards, DRY rules, text processing utilities, and best practices are defined in CODING_STANDARDS.md. Do not duplicate content here - reference it instead.
+
+**For complete standards, see [CODING_STANDARDS.md](CODING_STANDARDS.md)**

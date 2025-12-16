@@ -1,0 +1,18 @@
+# Flash Fiction Pipeline Dependencies
+# Core dependencies for creative enhancement modules
+
+# Standard library modules used (no external dependencies required):
+# - typing
+# - enum
+# - re
+# - random
+# - pathlib
+# - dataclasses (Python 3.7+)
+
+# Optional dependencies for future enhancements:
+# nltk>=3.8  # For advanced NLP and word analysis
+# Pillow>=10.0.0  # For image processing if adding image spark support
+
+# Note: Current implementation uses only Python standard library
+# All modules are designed to work without external dependencies
+
