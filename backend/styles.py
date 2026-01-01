@@ -2,12 +2,11 @@
 Flash fiction style configurations grouped by category.
 Each style is a template block with structural logic and processing rules.
 """
-import sys
-from pathlib import Path
 from typing import Dict, Optional, Callable
 
-# Add parent directory to path to import src
-sys.path.insert(0, str(Path(__file__).parent.parent))
+from utils import add_project_root_to_path
+
+add_project_root_to_path()
 
 from src.voice import Tone, NarrativeVoice
 from src.style_processors import (

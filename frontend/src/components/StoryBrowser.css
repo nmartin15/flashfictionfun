@@ -1,0 +1,136 @@
+.story-browser {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.browser-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.browser-header h2 {
+  font-size: 1.5rem;
+  color: #1a1a1a;
+}
+
+.refresh-btn {
+  background: #6c757d;
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background: #5a6268;
+}
+
+.error {
+  color: #d32f2f;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.loading,
+.empty {
+  color: #666;
+  text-align: center;
+  padding: 2rem;
+  font-style: italic;
+}
+
+.browser-content {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 2rem;
+  min-height: 400px;
+}
+
+.stories-list h3 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.stories-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.stories-list li {
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: #f5f5f5;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+}
+
+.stories-list li:hover {
+  background: #e9ecef;
+  border-color: #4a90e2;
+}
+
+.stories-list li.active {
+  background: #e3f2fd;
+  border-color: #4a90e2;
+  font-weight: 500;
+}
+
+.story-preview {
+  background: #fafafa;
+  border-radius: 4px;
+  padding: 1.5rem;
+  border-left: 4px solid #4a90e2;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.preview-header h3 {
+  font-size: 1.2rem;
+  color: #1a1a1a;
+}
+
+.load-btn {
+  background: #4a90e2;
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+}
+
+.load-btn:hover:not(:disabled) {
+  background: #357abd;
+}
+
+.preview-content {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.preview-content p {
+  margin-bottom: 1rem;
+}
+
+.preview-content p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .browser-content {
+    grid-template-columns: 1fr;
+  }
+
+  .stories-list {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+}
+

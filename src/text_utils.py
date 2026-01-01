@@ -153,12 +153,12 @@ def format_template(template: str, defaults: dict, **kwargs) -> str:
     Format a template string with provided values, using defaults for missing keys.
     
     Args:
-        template: Template string with {placeholders}
+        template: Template string with {placeholders}. Placeholders should be alphanumeric.
         defaults: Dictionary of default values
         **kwargs: Override values
         
     Returns:
-        Formatted string
+        Formatted string. Returns the template string as is if a non-KeyError occurs, with a message printed to console.
     """
     # Merge defaults with overrides
     values = {**defaults, **kwargs}
@@ -172,4 +172,7 @@ def format_template(template: str, defaults: dict, **kwargs) -> str:
             if key not in values:
                 values[key] = defaults.get(key, f"[{key}]")
         return template.format(**values)
+    except Exception as e:
+        print(f"Error formatting template: {e}")
+        return template
 

@@ -1,0 +1,157 @@
+.story-editor {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.story-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.story-header h2 {
+  font-size: 1.5rem;
+  color: #1a1a1a;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.word-count {
+  color: #666;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.copy-btn,
+.edit-btn {
+  background: #6c757d;
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+}
+
+.copy-btn:hover:not(:disabled),
+.edit-btn:hover:not(:disabled) {
+  background: #5a6268;
+}
+
+.save-btn {
+  background: #28a745;
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+}
+
+.save-btn:hover:not(:disabled) {
+  background: #218838;
+}
+
+.story-content {
+  background: #fafafa;
+  padding: 1.5rem;
+  border-radius: 4px;
+  border-left: 4px solid #4a90e2;
+  margin-bottom: 1rem;
+  white-space: pre-wrap;
+}
+
+.story-content p {
+  margin-bottom: 1rem;
+}
+
+.story-content p:last-child {
+  margin-bottom: 0;
+}
+
+.editor-mode {
+  margin-bottom: 1rem;
+}
+
+.story-textarea {
+  width: 100%;
+  padding: 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  resize: vertical;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.story-textarea:focus {
+  outline: none;
+  border-color: #4a90e2;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.save-edit-btn {
+  background: #28a745;
+}
+
+.save-edit-btn:hover:not(:disabled) {
+  background: #218838;
+}
+
+.cancel-btn {
+  background: #6c757d;
+}
+
+.cancel-btn:hover:not(:disabled) {
+  background: #5a6268;
+}
+
+.regenerate-btn {
+  width: 100%;
+  margin-top: 1rem;
+  background: #4a90e2;
+}
+
+.regenerate-btn:hover:not(:disabled) {
+  background: #357abd;
+}
+
+.success-message {
+  color: #28a745;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  padding: 0.5rem;
+  background: #d4edda;
+  border-radius: 4px;
+}
+
+.error {
+  color: #d32f2f;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  padding: 0.5rem;
+  background: #f8d7da;
+  border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+  .story-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .meta {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+

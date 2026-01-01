@@ -1,10 +1,21 @@
 """
 Voice and style parameters for narrative control.
 """
+import re
 import random
-from typing import Dict, Optional
+from typing import Dict, Optional, List, Tuple
 from enum import Enum
-from .text_utils import split_sentences, join_sentences, clean_whitespace
+from .text_utils import split_sentences, join_sentences, clean_whitespace, modify_sentence
+
+# Try to import spaCy for NLP-based pronoun resolution
+try:
+    import spacy
+    SPACY_AVAILABLE = True
+except ImportError:
+    SPACY_AVAILABLE = False
+
+# Lazy-loaded spaCy model
+_nlp_model = None
 
 
 class NarrativeVoice(Enum):
@@ -87,9 +98,148 @@ RHYTHM_PATTERNS = {
 }
 
 
+def _get_spacy_model():
+    """Lazy-load spaCy model with fallback handling."""
+    global _nlp_model
+    if not SPACY_AVAILABLE:
+        return None
+    
+    if _nlp_model is None:
+        try:
+            _nlp_model = spacy.load("en_core_web_sm")
+        except OSError:
+            # Model not installed - return None to use fallback
+            return None
+    
+    return _nlp_model
+
+
+def _is_pronoun(token) -> bool:
+    """Check if token is a pronoun using POS tagging."""
+    return token.pos_ == "PRON" or token.tag_ in ["PRP", "PRP$", "WP", "WP$"]
+
+
+def _get_pronoun_replacement(token, target_voice: NarrativeVoice) -> Optional[str]:
+    """Get pronoun replacement for a specific token based on its grammatical role."""
+    text_lower = token.text.lower()
+    is_capitalized = token.text[0].isupper()
+    
+    if target_voice == NarrativeVoice.FIRST_PERSON:
+        # Handle "her" based on POS tag: PRP$ (possessive) vs PRP (object)
+        if text_lower == "her":
+            if token.tag_ == "PRP$":  # Possessive determiner
+                return "My" if is_capitalized else "my"
+            else:  # Object pronoun
+                return "me"
+        elif text_lower == "his":
+            return "My" if is_capitalized else "my"
+        elif text_lower == "their":
+            return "My" if is_capitalized else "my"
+        elif text_lower in ["he", "she", "they"]:
+            # "I" is always capitalized, but preserve sentence-start capitalization
+            return "I" if is_capitalized else "I"
+        elif text_lower == "him":
+            return "me"
+        elif text_lower == "them":
+            return "me"
+        elif text_lower in ["himself", "herself", "themselves"]:
+            return "myself"
+    
+    elif target_voice == NarrativeVoice.SECOND_PERSON:
+        if text_lower == "her":
+            if token.tag_ == "PRP$":  # Possessive determiner
+                return "Your" if is_capitalized else "your"
+            else:  # Object pronoun
+                return "you"
+        elif text_lower in ["he", "she", "they", "i"]:
+            return "You" if is_capitalized else "you"
+        elif text_lower in ["him", "me", "them"]:
+            return "you"
+        elif text_lower in ["his", "my", "their"]:
+            return "Your" if is_capitalized else "your"
+        elif text_lower in ["himself", "herself", "themselves", "myself"]:
+            if text_lower == "themselves":
+                return "yourselves"
+            return "yourself"
+    
+    return None
+
+
+def _convert_voice_nlp(text: str, target_voice: NarrativeVoice) -> str:
+    """
+    Convert voice using spaCy for context-aware pronoun resolution.
+    
+    Uses POS tagging to distinguish between:
+    - Possessive determiners (PRP$): "her house" -> "my house"
+    - Object pronouns (PRP): "gave her" -> "gave me"
+    - Subject pronouns (PRP): "she went" -> "I went"
+    
+    This provides more accurate conversions than regex, especially for ambiguous cases
+    like "her" which can be either possessive or object pronoun.
+    """
+    nlp = _get_spacy_model()
+    if not nlp:
+        return _convert_voice_regex(text, target_voice)
+    
+    doc = nlp(text)
+    # Collect replacements as (start, end, replacement) tuples
+    # Using character offsets from doc
+    replacements_to_apply: List[Tuple[int, int, str]] = []
+    
+    for token in doc:
+        # Check if this is a pronoun that needs replacement
+        if _is_pronoun(token):
+            replacement = _get_pronoun_replacement(token, target_voice)
+            if replacement:
+                # Use token's character offset in the original text
+                start = token.idx
+                end = token.idx + len(token.text)
+                replacements_to_apply.append((start, end, replacement))
+    
+    # Apply replacements from end to start to preserve character indices
+    # This ensures earlier replacements don't affect later indices
+    result = text
+    for start, end, replacement in sorted(replacements_to_apply, reverse=True):
+        result = result[:start] + replacement + result[end:]
+    
+    return result
+
+
+def _convert_voice_regex(text: str, target_voice: NarrativeVoice) -> str:
+    """Fallback regex-based voice conversion."""
+    if target_voice == NarrativeVoice.FIRST_PERSON:
+        text = re.sub(r'\bhe\b', 'I', text)
+        text = re.sub(r'\bshe\b', 'I', text)
+        text = re.sub(r'\bthey\b', 'I', text)
+        text = re.sub(r'\bHe\b', 'I', text)
+        text = re.sub(r'\bShe\b', 'I', text)
+        text = re.sub(r'\bThey\b', 'I', text)
+        text = re.sub(r'\bhis\b', 'my', text)
+        text = re.sub(r'\bher\b', 'my', text)
+        text = re.sub(r'\btheir\b', 'my', text)
+        text = re.sub(r'\bHis\b', 'My', text)
+        text = re.sub(r'\bHer\b', 'My', text)
+        text = re.sub(r'\bTheir\b', 'My', text)
+    
+    elif target_voice == NarrativeVoice.SECOND_PERSON:
+        text = re.sub(r'\bhe\b', 'you', text)
+        text = re.sub(r'\bshe\b', 'you', text)
+        text = re.sub(r'\bthey\b', 'you', text)
+        text = re.sub(r'\bI\b', 'you', text)
+        text = re.sub(r'\bHe\b', 'You', text)
+        text = re.sub(r'\bShe\b', 'You', text)
+        text = re.sub(r'\bThey\b', 'You', text)
+        text = re.sub(r'\bmy\b', 'your', text)
+        text = re.sub(r'\bMy\b', 'Your', text)
+    
+    return text
+
+
 def convert_voice(text: str, target_voice: NarrativeVoice) -> str:
     """
-    Convert text to a different narrative voice.
+    Convert text to a different narrative voice using NLP for accurate pronoun resolution.
+    
+    Uses spaCy for context-aware pronoun replacement when available, falls back to regex.
     
     Args:
         text: Text to convert
@@ -98,41 +248,11 @@ def convert_voice(text: str, target_voice: NarrativeVoice) -> str:
     Returns:
         Text converted to target voice
     """
-    # This is a simplified conversion - full implementation would require NLP
-    # For now, provide basic transformations
+    if not text:
+        return text
     
-    if target_voice == NarrativeVoice.FIRST_PERSON:
-        # Convert third person to first person (simple heuristic)
-        text = text.replace(" he ", " I ")
-        text = text.replace(" she ", " I ")
-        text = text.replace(" they ", " I ")
-        text = text.replace(" He ", " I ")
-        text = text.replace(" She ", " I ")
-        text = text.replace(" They ", " I ")
-        text = text.replace(" his ", " my ")
-        text = text.replace(" her ", " my ")
-        text = text.replace(" their ", " my ")
-        text = text.replace(" His ", " My ")
-        text = text.replace(" Her ", " My ")
-        text = text.replace(" Their ", " My ")
-    
-    elif target_voice == NarrativeVoice.SECOND_PERSON:
-        # Convert to second person
-        text = text.replace(" he ", " you ")
-        text = text.replace(" she ", " you ")
-        text = text.replace(" they ", " you ")
-        text = text.replace(" I ", " you ")
-        text = text.replace(" He ", " You ")
-        text = text.replace(" She ", " You ")
-        text = text.replace(" They ", " You ")
-        text = text.replace(" I ", " You ")
-        text = text.replace(" my ", " your ")
-        text = text.replace(" My ", " Your ")
-    
-    # Note: Full voice conversion would require more sophisticated NLP
-    # This is a basic placeholder implementation
-    
-    return text
+    # Use NLP-based conversion if available, otherwise fall back to regex
+    return _convert_voice_nlp(text, target_voice)
 
 
 def apply_tone(text: str, tone: Tone, strength: float = 0.3) -> str:

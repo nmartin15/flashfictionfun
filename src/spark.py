@@ -6,6 +6,33 @@ from typing import Dict, List, Optional, Union
 from pathlib import Path
 
 
+def detect_mood(text: str) -> List[str]:
+    """
+    Detects the mood present in a given text.
+    
+    Args:
+        text: The input text.
+        
+    Returns:
+        A list of moods detected in the text.
+    """
+    mood_words = {
+        "dark": ["dark", "shadow", "gloom", "dusk", "night"],
+        "bright": ["bright", "light", "sunny", "radiant", "glowing"],
+        "melancholic": ["sad", "lonely", "empty", "abandoned", "forlorn"],
+        "urgent": ["storm", "wind", "chaos", "turbulent", "fierce"],
+        "peaceful": ["calm", "serene", "still", "quiet", "tranquil"],
+    }
+    
+    detected_moods = []
+    text_lower = text.lower()
+    for mood, keywords in mood_words.items():
+        if any(keyword in text_lower for keyword in keywords):
+            detected_moods.append(mood)
+    
+    return detected_moods
+
+
 def extract_visual_elements(description: str) -> Dict[str, List[str]]:
     """
     Extract visual elements from a description (for image-based sparks).
@@ -32,18 +59,8 @@ def extract_visual_elements(description: str) -> Dict[str, List[str]]:
             elements["colors"].append(color)
     
     # Common mood indicators
-    mood_words = {
-        "dark": ["dark", "shadow", "gloom", "dusk", "night"],
-        "bright": ["bright", "light", "sunny", "radiant", "glowing"],
-        "melancholic": ["sad", "lonely", "empty", "abandoned", "forlorn"],
-        "urgent": ["storm", "wind", "chaos", "turbulent", "fierce"],
-        "peaceful": ["calm", "serene", "still", "quiet", "tranquil"],
-    }
-    
     desc_lower = description.lower()
-    for mood, keywords in mood_words.items():
-        if any(keyword in desc_lower for keyword in keywords):
-            elements["mood"].append(mood)
+    elements["mood"] = detect_mood(desc_lower)
     
     # Extract objects (simple heuristic: nouns)
     # This is a simplified version - could be enhanced with NLP
@@ -94,8 +111,11 @@ def parse_line_for_tone(line: str) -> Dict[str, str]:
     
     detected_tone = "neutral"
     for tone, keywords in tones.items():
-        if any(keyword in line_lower for keyword in keywords):
-            detected_tone = tone
+        for keyword in keywords:
+            if keyword in line_lower:
+                detected_tone = tone
+                break
+        if detected_tone != "neutral":
             break
     
     # Narrative direction
@@ -178,7 +198,11 @@ def capture_spark(idea: Union[str, Path, Dict]) -> Dict[str, str]:
     if isinstance(idea, Path):
         # Image file (placeholder for future image processing)
         # For now, treat as string description
-        idea = str(idea)
+        try:
+            idea = str(idea)
+        except (OSError, IOError) as e:
+            print(f"Error reading file: {e}")
+            return {"spark": str(idea), "type": "error"}
     
     if isinstance(idea, str):
         # Analyze the string

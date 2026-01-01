@@ -8,12 +8,28 @@ from .text_utils import split_sentences, join_sentences, clean_whitespace
 
 
 def count_words(text: str) -> int:
-    """Count words in text."""
+    """
+    Count words in text.
+
+    Args:
+        text: The text to count words in.
+
+    Returns:
+        The number of words in the text.
+    """
     return len(text.split())
 
 
 def remove_redundancy(text: str) -> str:
-    """Remove redundant phrases and repetitive information."""
+    """
+    Remove redundant phrases and repetitive information from the text.
+
+    Args:
+        text: The text to process.
+
+    Returns:
+        The text with redundant phrases removed.
+    """
     sentences = split_sentences(text, preserve_punctuation=True)
     compressed_sentences = []
     seen_phrases = set()
@@ -33,7 +49,16 @@ def remove_redundancy(text: str) -> str:
 
 
 def compress_sentences(text: str, target_reduction: float = 0.1) -> str:
-    """Compress sentences by removing unnecessary words while preserving meaning."""
+    """
+    Compress sentences by removing unnecessary words while preserving meaning.
+
+    Args:
+        text: The text to compress.
+        target_reduction: The target reduction in sentence length.
+
+    Returns:
+        The compressed text.
+    """
     sentences = split_sentences(text, preserve_punctuation=True)
     compressed = []
     
@@ -50,7 +75,16 @@ def compress_sentences(text: str, target_reduction: float = 0.1) -> str:
 
 
 def preserve_key_moments(text: str, key_indicators: List[str] = None) -> List[Tuple[str, int]]:
-    """Identify key moments in text that should be preserved during compression."""
+    """
+    Identify key moments in text that should be preserved during compression.
+
+    Args:
+        text: The text to analyze.
+        key_indicators: List of words indicating key moments.
+
+    Returns:
+        List of tuples containing sentences and their importance scores.
+    """
     if key_indicators is None:
         key_indicators = [
             "suddenly", "then", "finally", "but", "however", "although",
@@ -87,6 +121,10 @@ def smart_compress(text: str, max_words: int, preserve_meaning: bool = True) -> 
     """Compress text to meet word limit while preserving meaning."""
     if count_words(text) <= max_words:
         return text
+    
+    # Split once and reuse
+    sentences = split_sentences(text)
+    text = join_sentences(sentences)
     
     compressed = optimize_word_choice(remove_fillers(text))
     compressed = remove_redundancy(compressed)

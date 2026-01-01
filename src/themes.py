@@ -149,9 +149,9 @@ def create_resonance(text: str, element: str, variations: int = 2) -> str:
         # Add variation at strategic points
         for i in range(min(variations, len(sentences) - 1)):
             variation = f"{element.capitalize()} again, or something like it."
-            text = insert_sentence(text, variation, after_sentence=i)
-            # Re-split after insertion
-            sentences = split_sentences(text)
+            sentences.insert(i + 1, variation)
+        
+        text = join_sentences(sentences)
     
     return text
 

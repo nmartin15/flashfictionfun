@@ -120,6 +120,7 @@ def generate_resolution(
             note="a question",
             truth="a hidden truth",
             revelation="a secret",
+            secret="a hidden secret",
             surprise="a revelation",
             outcome="consequences",
             consequence="what comes next",
@@ -140,6 +141,7 @@ def generate_resolution(
             change="a shift",
             reversal="a complete change",
             opposite="the opposite",
+            discovery="a discovery",
         )
     
     return {
