@@ -176,3 +176,28 @@ def format_template(template: str, defaults: dict, **kwargs) -> str:
         print(f"Error formatting template: {e}")
         return template
 
+
+def truncate_to_word_count(text: str, max_words: int) -> str:
+    """
+    Truncate text to at most max_words, preferring a sentence boundary.
+    """
+    words = text.split()
+    if len(words) <= max_words:
+        return text
+
+    truncated = " ".join(words[:max_words])
+    # Prefer ending on a full sentence within the last ~40 words
+    window_start = max(0, max_words - 40)
+    best_end = -1
+    for i in range(max_words - 1, window_start - 1, -1):
+        token = words[i]
+        if token.endswith((".", "!", "?")) or token.endswith(('."', ".'", '!"', "?'")):
+            best_end = i
+            break
+    if best_end >= window_start:
+        truncated = " ".join(words[: best_end + 1])
+    elif truncated and truncated[-1] not in ".!?\"'":
+        truncated += "."
+
+    return truncated
+

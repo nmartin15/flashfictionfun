@@ -6,4 +6,14 @@ Cursor AI must read and follow all standards defined in [CODING_STANDARDS.md](CO
 
 **Key principle:** All coding standards, DRY rules, text processing utilities, and best practices are defined in CODING_STANDARDS.md. Do not duplicate content here - reference it instead.
 
+## Documentation Hygiene (CRITICAL)
+
+**MANDATORY practices for all documentation:**
+
+1. **No Overlap** - Never duplicate information across multiple docs. Reference the single source of truth instead.
+2. **Archive Non-Essential Docs** - Planning docs, temporary notes, completed tasks, and obsolete documentation must be moved to `_archive/` directory.
+3. **Never Commit Archived Docs** - The `_archive/` directory is gitignored. Archived docs stay local only.
+4. **Single Source of Truth** - Each piece of information lives in ONE place. Use references/links instead of copying.
+5. **Regular Cleanup** - Before committing, review and archive any docs that are no longer actively needed.
+
 **For complete standards, see [CODING_STANDARDS.md](CODING_STANDARDS.md)**

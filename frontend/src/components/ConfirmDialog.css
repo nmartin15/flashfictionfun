@@ -1,0 +1,58 @@
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(28, 26, 23, 0.45);
+  padding: 1rem;
+  animation: fade-in 0.2s ease both;
+}
+
+.confirm-dialog {
+  width: min(100%, 22rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.35rem;
+}
+
+.confirm-dialog h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+}
+
+.confirm-dialog p {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.btn-ghost,
+.btn-danger {
+  border-radius: var(--radius);
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 252, 245, 0.95);
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

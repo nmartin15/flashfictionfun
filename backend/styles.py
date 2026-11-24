@@ -545,18 +545,22 @@ def get_style(style_name: str) -> FlashFictionStyle:
 
 
 def list_styles_grouped() -> Dict[str, Dict]:
-    """List all styles grouped by category."""
+    """List all styles grouped by category.
+
+    Default / Genre first — Form Styles (drabble, micro, etc.) last so the UI
+    does not open on the most constrained options.
+    """
     grouped = {
-        "Form Styles": {},
+        "Default": {},
         "Genre Styles": {},
         "Stylistic Approaches": {},
-        "Default": {},
+        "Form Styles": {},
     }
-    
+
     for key, style in ALL_STYLES.items():
         if style.category in grouped:
             grouped[style.category][key] = style.to_dict()
-    
+
     return grouped
 
 

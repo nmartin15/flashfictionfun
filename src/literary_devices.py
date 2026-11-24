@@ -104,6 +104,7 @@ def add_sensory_detail(text: str, sense: Optional[str] = None, context: Optional
         "memory": random.choice(["the past", "childhood", "home"]),
         "flavor": random.choice(["metal", "salt", "bitter", "sweet"]),
         "substance": random.choice(["taste", "flavor"]),
+        "taste": random.choice(["metal", "salt", "bitter", "sweet"]),
     }
     
     sensory_phrase = template.format(**details)

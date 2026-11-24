@@ -269,6 +269,56 @@ def complex_function(param: str) -> str:
 - **Use comments for complex logic** - Explain non-obvious decisions
 - **Every word earns its spot** - If a comment doesn't add value, remove it
 
+### Documentation Hygiene (Project-Level)
+
+**CRITICAL: Maintain excellent documentation hygiene to prevent overlap and clutter.**
+
+#### Single Source of Truth Principle
+- **No duplication** - Each piece of information lives in ONE place only
+- **Reference, don't repeat** - Link to existing docs instead of copying content
+- **Update the source** - When information changes, update the original document
+- **Cross-reference** - Use anchor links: `[DRY Principles](#dry-principles)`
+
+#### Documentation Categories
+
+**Active Documentation (Keep in root):**
+- `README.md` - Project overview, getting started, and doc map
+- `CODING_STANDARDS.md` - Single source of truth for all standards
+- `STYLE_PROCESSING.md` - Style-specific technical details (if actively used)
+
+**Archive Candidates (Move to `_archive/` when done):**
+- Planning documents, task lists, completed reviews (`ai-review-*.md` / `.json`)
+- Obsolete documentation (superseded by newer docs)
+- Temporary notes and scratch files
+
+#### Archive Workflow
+
+1. **Before committing** - Review all `.md` files in root directory
+2. **Identify candidates** - Planning docs, completed tasks, obsolete content
+3. **Move to archive** - `mv filename.md _archive/`
+4. **Verify gitignore** - Ensure `_archive/` is excluded from git
+5. **Never commit archived docs** - Archive stays local only
+
+#### Rules
+
+- ✅ **One doc per topic** - If you need to document something, check if it already exists
+- ✅ **Archive when done** - Planning docs, completed tasks, obsolete content → `_archive/`
+- ✅ **Reference existing docs** - Use links instead of duplicating information
+- ✅ **Keep root clean** - Only active, essential documentation in root
+- ❌ **Never duplicate** - Don't copy content between docs
+- ❌ **Never commit archives** - `_archive/` must be gitignored
+- ❌ **Never overlap** - Each piece of information in exactly one place
+
+#### Documentation Structure
+
+```
+project-root/
+├── README.md                    # Project overview + doc map
+├── CODING_STANDARDS.md          # Single source of truth (standards)
+├── STYLE_PROCESSING.md          # Style-specific docs (if active)
+└── _archive/                    # Archived docs (gitignored)
+```
+
 ---
 
 ## Quick Checklist
@@ -284,6 +334,7 @@ Before committing code, verify:
 - [ ] No circular imports?
 - [ ] Module follows single responsibility?
 - [ ] Edge cases handled?
+- [ ] Documentation hygiene: No overlapping docs, archived non-essential docs?
 
 ---
 

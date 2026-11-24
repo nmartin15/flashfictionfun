@@ -22,10 +22,13 @@ class TestConvertVoice(unittest.TestCase):
     
     def test_convert_voice_first_person(self):
         """Test conversion to first person."""
+        import re
+
         text = "He went to the store."
         result = convert_voice(text, NarrativeVoice.FIRST_PERSON)
         self.assertIn("I", result)
-        self.assertNotIn("he", result.lower())
+        # Word-boundary check — avoid false positive on "the"
+        self.assertIsNone(re.search(r"\bhe\b", result.lower()))
     
     def test_convert_voice_first_person_preserves_other_words(self):
         """Test that first person conversion doesn't break other words."""

@@ -264,91 +264,71 @@ def remove_fillers(text: str) -> str:
     return clean_whitespace(cleaned)
 
 
-def strengthen_verbs(text: str) -> str:
-    """
-    Identify and strengthen weak verbs in text using POS tagging.
+def _strengthen_verbs_fallback(text: str) -> str:
+    """Fallback regex-based verb strengthening with idiomatic expression checking."""
+    words = text.split()
+    strengthened = []
     
-    Uses spaCy to identify actual verbs and only replaces those,
-    preventing incorrect replacements in idiomatic expressions.
-    
-    Args:
-        text: Text to strengthen
+    for i, word in enumerate(words):
+        word_clean = re.sub(r'[^\w]', '', word.lower())
         
-    Returns:
-        Text with stronger verbs
-    """
-    nlp = _get_spacy_model()
-    
-    if not nlp:
-        # Fallback to regex-based approach with idiomatic expression checking
-        text_lower = text.lower()
-        words = text.split()
-        strengthened = []
+        # Check base form for verb inflections
+        base_form = _get_base_form(word_clean)
+        check_words = [word_clean]
+        if base_form and base_form != word_clean:
+            check_words.append(base_form)
         
-        for i, word in enumerate(words):
-            word_clean = re.sub(r'[^\w]', '', word.lower())
-            
-            # Check base form for verb inflections
-            base_form = _get_base_form(word_clean)
-            check_words = [word_clean]
-            if base_form and base_form != word_clean:
-                check_words.append(base_form)
-            
-            # Check if word should be skipped due to idiomatic expression
-            should_skip = False
-            for pattern, protected_words in IDIOMATIC_PATTERNS:
-                if word_clean in protected_words or (base_form and base_form in protected_words):
-                    # Check if this word is part of an idiomatic expression
-                    # Build a context around the word
-                    context_start = max(0, i - 2)
-                    context_end = min(len(words), i + 3)
-                    context = ' '.join(words[context_start:context_end]).lower()
-                    if re.search(pattern, context):
-                        should_skip = True
-                        break
-            
-            # Check if any form of the word is in replacement dictionary
-            found_replacement = False
-            replacement_word = None
-            for check_word in check_words:
-                if check_word in WEAK_WORD_REPLACEMENTS:
-                    replacement_word = check_word
-                    found_replacement = True
+        # Check if word should be skipped due to idiomatic expression
+        should_skip = False
+        for pattern, protected_words in IDIOMATIC_PATTERNS:
+            if word_clean in protected_words or (base_form and base_form in protected_words):
+                context_start = max(0, i - 2)
+                context_end = min(len(words), i + 3)
+                context = ' '.join(words[context_start:context_end]).lower()
+                if re.search(pattern, context):
+                    should_skip = True
                     break
-            
-            if should_skip or not found_replacement:
-                strengthened.append(word)
-            else:
-                replacements = WEAK_WORD_REPLACEMENTS[replacement_word]
-                if not replacements:
-                    # Empty list means remove the word
-                    continue
-                
-                replacement = replacements[0]
-                
-                # Preserve verb inflections (e.g., "thinks" -> "contemplates")
-                if word_clean.endswith('s') and not replacement.endswith('s') and len(word_clean) > 3:
-                    # Check if it's a verb form (simple heuristic)
-                    if base_form and base_form in ["think", "walk", "run", "look", "say", "feel", "get", "make"]:
-                        replacement += 's'
-                
-                if word[0].isupper():
-                    replacement = replacement.capitalize()
-                if not word[-1].isalnum():
-                    replacement += word[-1]
-                strengthened.append(replacement)
         
-        return ' '.join(strengthened)
+        # Check if any form of the word is in replacement dictionary
+        found_replacement = False
+        replacement_word = None
+        for check_word in check_words:
+            if check_word in WEAK_WORD_REPLACEMENTS:
+                replacement_word = check_word
+                found_replacement = True
+                break
+        
+        if should_skip or not found_replacement:
+            strengthened.append(word)
+        else:
+            replacements = WEAK_WORD_REPLACEMENTS[replacement_word]
+            if not replacements:
+                continue
+            
+            replacement = replacements[0]
+            
+            # Preserve verb inflections
+            if word_clean.endswith('s') and not replacement.endswith('s') and len(word_clean) > 3:
+                if base_form and base_form in ["think", "walk", "run", "look", "say", "feel", "get", "make"]:
+                    replacement += 's'
+            
+            if word[0].isupper():
+                replacement = replacement.capitalize()
+            if not word[-1].isalnum():
+                replacement += word[-1]
+            strengthened.append(replacement)
     
-    # Use NLP for context-aware replacement
+    return ' '.join(strengthened)
+
+
+def _strengthen_verbs_nlp(text: str, nlp) -> str:
+    """Strengthen verbs using NLP for context-aware replacement."""
     doc = nlp(text)
     replacements_to_apply: List[Tuple[int, int, str]] = []
     
     for token in doc:
         word_lower = token.text.lower()
         base_form = _get_base_form(token.text, token.pos_)
-        
-        # Check if base form or exact word is in replacement dictionary
         check_words = [word_lower, base_form] if base_form else [word_lower]
         
         for check_word in check_words:
@@ -362,7 +342,6 @@ def strengthen_verbs(text: str) -> str:
                 if _should_replace_word(token, check_word):
                     replacements = WEAK_WORD_REPLACEMENTS[check_word]
                     if not replacements:
-                        # Empty list means remove the word
                         replacements_to_apply.append((token.idx, token.idx + len(token.text), ""))
                     else:
                         replacement = _get_contextual_replacement(token, check_word, replacements)
@@ -384,6 +363,27 @@ def strengthen_verbs(text: str) -> str:
         result = result[:start] + replacement + result[end:]
     
     return result
+
+
+def strengthen_verbs(text: str) -> str:
+    """
+    Identify and strengthen weak verbs in text using POS tagging.
+    
+    Uses spaCy to identify actual verbs and only replaces those,
+    preventing incorrect replacements in idiomatic expressions.
+    
+    Args:
+        text: Text to strengthen
+        
+    Returns:
+        Text with stronger verbs
+    """
+    nlp = _get_spacy_model()
+    
+    if not nlp:
+        return _strengthen_verbs_fallback(text)
+    
+    return _strengthen_verbs_nlp(text, nlp)
 
 
 def optimize_word_choice(text: str) -> str:

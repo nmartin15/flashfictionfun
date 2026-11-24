@@ -1,6 +1,5 @@
-fastapi>=0.104.0
-uvicorn[standard]>=0.24.0
-pydantic>=2.0.0
-sentry-sdk[fastapi]>=1.40.0
-spacy>=3.7.0  # Optional: For NLP-based voice conversion (falls back to regex if not installed)
-
+# Prefer installing from the repo root:
+#   pip install -e ".[dev]"
+#
+# This file remains for the Quick Start path that runs from backend/.
+-e ..

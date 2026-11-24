@@ -1,21 +1,9 @@
-# Flash Fiction Pipeline Dependencies
-# Core dependencies for creative enhancement modules
+# Install the project (unified deps live in pyproject.toml)
+-e .
 
-# Standard library modules used (no external dependencies required):
-# - typing
-# - enum
-# - re
-# - random
-# - pathlib
-# - dataclasses (Python 3.7+)
+# Optional NLP (voice / word-choice enhancements):
+#   pip install -e ".[nlp]"
+#   python -m spacy download en_core_web_sm
 
-# NLP library for accurate pronoun resolution and voice conversion
-spacy>=3.7.0  # For context-aware pronoun replacement and dependency parsing
-
-# Optional dependencies for future enhancements:
-# nltk>=3.8  # For advanced NLP and word analysis
-# Pillow>=10.0.0  # For image processing if adding image spark support
-
-# Note: After installing spaCy, run: python -m spacy download en_core_web_sm
-# This downloads the English language model required for NLP processing
-
+# Dev / CI:
+#   pip install -e ".[dev]"

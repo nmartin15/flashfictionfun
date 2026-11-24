@@ -4,7 +4,7 @@ Each style defines how text is generated, compressed, and polished.
 """
 from typing import Dict, Optional, Callable, List
 import random
-from .text_utils import split_sentences, join_sentences
+from .text_utils import split_sentences, join_sentences, truncate_to_word_count
 from .compression import smart_compress, count_words
 from .word_choice import optimize_word_choice, remove_fillers
 
@@ -72,10 +72,7 @@ class StyleProcessor:
             word_count = count_words(compressed)
             if word_count > self.target_words:
                 # Last resort: truncate to exact word count
-                words = compressed.split()
-                compressed = ' '.join(words[:self.target_words])
-                if compressed and compressed[-1] not in '.!?':
-                    compressed += '.'
+                compressed = truncate_to_word_count(compressed, self.target_words)
         
         return compressed
     
@@ -114,17 +111,7 @@ def drabble_compression(draft: str, target: int) -> str:
         
         # If still over, truncate to exactly target (preserve meaning as much as possible)
         if word_count > target:
-            # Keep first target words, ensure sentence ends properly
-            words = words[:target]
-            compressed = ' '.join(words)
-            # Ensure it ends with punctuation
-            if compressed and compressed[-1] not in '.!?':
-                # Remove last word if needed to add punctuation
-                if len(words) > 1:
-                    words = words[:-1]
-                    compressed = ' '.join(words) + '.'
-                else:
-                    compressed += '.'
+            compressed = truncate_to_word_count(compressed, target)
     
     elif word_count < target:
         # If under target, the draft was too short
@@ -136,8 +123,7 @@ def drabble_compression(draft: str, target: int) -> str:
             words = compressed.split()
             word_count = len(words)
             if word_count > target:
-                words = words[:target]
-                compressed = ' '.join(words)
+                compressed = truncate_to_word_count(compressed, target)
         # If between 90-100%, accept it (better than meaningless padding)
     
     # Final validation - must be exactly target words for drabble
@@ -146,10 +132,7 @@ def drabble_compression(draft: str, target: int) -> str:
     
     if final_count > target:
         # Truncate to exactly target
-        final_words = final_words[:target]
-        compressed = ' '.join(final_words)
-        if compressed and compressed[-1] not in '.!?':
-            compressed += '.'
+        compressed = truncate_to_word_count(compressed, target)
     elif final_count < target:
         # For drabble, we want exactly 100, but better to have 95 meaningful than 100 padded
         # Only pad if we're significantly under (less than 90% of target)
@@ -158,8 +141,7 @@ def drabble_compression(draft: str, target: int) -> str:
             compressed += ' The end.'
             final_words = compressed.split()
             if len(final_words) > target:
-                final_words = final_words[:target]
-                compressed = ' '.join(final_words)
+                compressed = truncate_to_word_count(compressed, target)
         # If between 90-100%, accept it (better than meaningless padding)
     
     # Final check - ensure punctuation
@@ -278,8 +260,7 @@ def prose_poem_compression(draft: str, target: int) -> str:
             word_count = count_words(result)
             if word_count > target:
                 # Truncate to exact target
-                words = result.split()
-                result = ' '.join(words[:target])
+                result = truncate_to_word_count(result, target)
         # Re-break into lines (preserve rhythm)
         words = result.split()
         lines = []
@@ -505,10 +486,7 @@ def minimalist_compression(draft: str, target: int) -> str:
         word_count = count_words(result)
         if word_count > target:
             # Truncate to exact target
-            words = result.split()
-            result = ' '.join(words[:target])
-            if result and result[-1] not in '.!?':
-                result += '.'
+            result = truncate_to_word_count(result, target)
     
     return result
 

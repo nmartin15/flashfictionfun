@@ -4,7 +4,7 @@ Smart compression utilities that preserve meaning while enforcing word limits.
 import re
 from typing import List, Tuple
 from .word_choice import optimize_word_choice, remove_fillers
-from .text_utils import split_sentences, join_sentences, clean_whitespace
+from .text_utils import split_sentences, join_sentences, clean_whitespace, truncate_to_word_count
 
 
 def count_words(text: str) -> int:
@@ -140,9 +140,9 @@ def smart_compress(text: str, max_words: int, preserve_meaning: bool = True) -> 
         compressed = join_sentences(important)
         
         if count_words(compressed) > max_words:
-            compressed = ' '.join(compressed.split()[:max_words])
+            compressed = truncate_to_word_count(compressed, max_words)
     elif count_words(compressed) > max_words:
-        compressed = ' '.join(compressed.split()[:max_words])
+        compressed = truncate_to_word_count(compressed, max_words)
     
     compressed = clean_whitespace(compressed)
     if compressed and compressed[-1] not in '.!?':

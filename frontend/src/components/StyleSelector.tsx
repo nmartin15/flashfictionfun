@@ -1,20 +1,30 @@
-/**
- * StyleSelector component for choosing flash fiction style.
- * Displays grouped dropdowns for category and style selection.
- */
+import type { StylesGrouped } from '../api'
 import './StyleSelector.css'
 
-export default function StyleSelector({ styles, selectedCategory, selectedStyle, onCategoryChange, onStyleChange }) {
+type StyleSelectorProps = {
+  styles: StylesGrouped
+  selectedCategory: string
+  selectedStyle: string
+  onCategoryChange: (category: string) => void
+  onStyleChange: (style: string) => void
+}
+
+export default function StyleSelector({
+  styles,
+  selectedCategory,
+  selectedStyle,
+  onCategoryChange,
+  onStyleChange,
+}: StyleSelectorProps) {
   return (
     <div className="style-selector">
       <div className="style-group">
-        <label htmlFor="category-select">Category:</label>
+        <label htmlFor="category-select">Category</label>
         <select
           id="category-select"
           value={selectedCategory}
           onChange={(e) => {
             onCategoryChange(e.target.value)
-            // Auto-select first style in category
             const firstStyle = Object.keys(styles[e.target.value] || {})[0]
             if (firstStyle) onStyleChange(firstStyle)
           }}
@@ -28,7 +38,7 @@ export default function StyleSelector({ styles, selectedCategory, selectedStyle,
         </select>
       </div>
       <div className="style-group">
-        <label htmlFor="style-select">Style:</label>
+        <label htmlFor="style-select">Style</label>
         <select
           id="style-select"
           value={selectedStyle}
@@ -36,16 +46,16 @@ export default function StyleSelector({ styles, selectedCategory, selectedStyle,
           className="style-dropdown"
           disabled={!selectedCategory || !styles[selectedCategory]}
         >
-          {selectedCategory && styles[selectedCategory] && 
+          {selectedCategory &&
+            styles[selectedCategory] &&
             Object.entries(styles[selectedCategory]).map(([key, style]) => (
               <option key={key} value={key}>
-                {style.name} {style.description ? `- ${style.description}` : ''}
+                {style.name}
+                {style.description ? ` — ${style.description}` : ''}
               </option>
-            ))
-          }
+            ))}
         </select>
       </div>
     </div>
   )
 }
-

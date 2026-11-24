@@ -1,83 +1,99 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-  background: #f5f5f5;
-  color: #333;
-  line-height: 1.6;
-}
-
 .app {
-  max-width: 900px;
+  position: relative;
+  max-width: 46rem;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 2.5rem 1.25rem 4rem;
+  z-index: 1;
 }
 
-header {
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(31, 111, 106, 0.12), transparent 55%),
+    linear-gradient(165deg, #f7f3ea 0%, #ebe4d6 48%, #e2d9c8 100%);
+}
+
+.atmosphere::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.hero {
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: 2.25rem;
+  animation: fade-rise 0.7s var(--ease) both;
 }
 
-header h1 {
-  font-size: 2.5rem;
+.brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 8vw, 4rem);
   font-weight: 700;
-  color: #1a1a1a;
-  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--ink);
 }
 
-.subtitle {
-  color: #666;
+.tagline {
+  margin: 0.65rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
   font-style: italic;
-  font-size: 1.1rem;
 }
 
 main {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .main-tabs {
   display: flex;
   gap: 0.5rem;
-  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.35rem;
 }
 
 .tab-btn {
-  flex: 1;
-  background: white;
-  color: #666;
-  border: 2px solid #e0e0e0;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  border-radius: 4px 4px 0 0;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s;
+  background: transparent;
+  border: none;
+  padding: 0.55rem 0.9rem;
+  color: var(--ink-soft);
+  border-radius: var(--radius);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
 }
 
 .tab-btn:hover {
-  background: #f8f9fa;
-  color: #333;
+  color: var(--ink);
+  background: rgba(28, 26, 23, 0.04);
 }
 
 .tab-btn.active {
-  background: #4a90e2;
-  color: white;
-  border-color: #4a90e2;
+  color: var(--teal-deep);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--teal);
 }
 
-@media (max-width: 768px) {
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
   .app {
-    padding: 1rem;
-  }
-
-  header h1 {
-    font-size: 2rem;
+    padding: 1.75rem 1rem 3rem;
   }
 }
-

@@ -131,6 +131,7 @@ def generate_resolution(
             reality="the truth",
             assumption="what seemed true",
             expected="what was expected",
+            expectation="what was expected",
             fact="the reality",
             understanding="the truth",
             ironic_situation="irony",

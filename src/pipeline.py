@@ -1,14 +1,19 @@
-from typing import Dict, Optional, Union, TYPE_CHECKING
+# Standard library
 from pathlib import Path
+from typing import Dict, Optional, Union, TYPE_CHECKING
 
+# Third-party
+# (none)
+
+# Local
 from .spark import capture_spark as spark_capture
 from .conflict import create_conflict_scaffold, generate_conflict, ConflictType, ConflictIntensity
 from .resolution import generate_resolution, match_resolution_to_conflict, ResolutionType
 from .compression import smart_compress, count_words
-from .word_choice import optimize_word_choice
-from .literary_devices import inject_literary_devices
-from .voice import apply_voice_style, NarrativeVoice, Tone, get_voice_config
-from .themes import layer_themes, identify_theme
+from .drafting import expand_to_prose
+from .llm import draft_with_openrouter, is_llm_configured
+from .text_utils import truncate_to_word_count
+from .voice import apply_voice_style, NarrativeVoice, Tone
 
 if TYPE_CHECKING:
     from .style_processors import StyleProcessor
@@ -20,9 +25,9 @@ class FlashFictionPipeline:
     Stages:
       1. capture_spark → seed idea (with extraction and analysis)
       2. micro_outline → one-moment arc (conflict-first scaffolding)
-      3. draft → compressed prose scaffold
+      3. draft → OpenRouter prose when configured, else rule-based expansion
       4. compress → enforce brevity (smart semantic compression)
-      5. polish → refine for resonance (literary devices, voice, themes)
+      5. polish → light voice/style pass
     """
 
     def __init__(
@@ -34,6 +39,8 @@ class FlashFictionPipeline:
         enable_literary_devices: bool = True,
         enable_themes: bool = True,
         style_processor: Optional['StyleProcessor'] = None,
+        use_llm: Optional[bool] = None,
+        style_name: Optional[str] = None,
     ):
         self.max_words = max_words
         self.voice = voice
@@ -42,6 +49,10 @@ class FlashFictionPipeline:
         self.enable_literary_devices = enable_literary_devices
         self.enable_themes = enable_themes
         self.style_processor = style_processor
+        # None → auto (use LLM when key is configured)
+        self.use_llm = use_llm
+        self.style_name = style_name
+        self.last_used_llm = False
 
     def capture_spark(self, idea: Union[str, Path]) -> Dict[str, str]:
         """Capture the core image, line, or concept with extraction and analysis."""
@@ -59,7 +70,7 @@ class FlashFictionPipeline:
         resolution = match_resolution_to_conflict(conflict)
         
         outline = {
-            "setup": f"Introduce character/context in a single beat. {spark_text}",
+            "setup": spark_text,
             "conflict": conflict["description"],
             "conflict_type": conflict["type"],
             "conflict_intensity": conflict["intensity"],
@@ -73,55 +84,70 @@ class FlashFictionPipeline:
         
         return outline
 
-    def draft(self, outline: Dict[str, str]) -> str:
-        """Write compressed prose draft from outline."""
-        setup = outline.get("setup", "")
-        conflict = outline.get("conflict", "")
-        resolution = outline.get("resolution", "")
-        
-        # Create draft connecting the elements
-        draft = f"{setup} {conflict} {resolution}"
-        
-        # Optimize word choice during drafting
-        draft = optimize_word_choice(draft)
-        
-        # Apply style-specific draft transformation
+    def _target_words(self) -> int:
+        if self.style_processor:
+            return self.style_processor.target_words
+        return self.max_words
+
+    def _should_use_llm(self) -> bool:
+        if self.use_llm is False:
+            return False
+        if self.use_llm is True:
+            return is_llm_configured()
+        return is_llm_configured()
+
+    def draft(self, outline: Dict[str, str], spark: Optional[Dict] = None) -> str:
+        """Draft prose via OpenRouter when enabled, else rule-based expansion."""
+        target = self._target_words()
+        spark = spark or {}
+        spark_text = spark.get("spark") or outline.get("setup") or ""
+
+        draft = None
+        self.last_used_llm = False
+        if self._should_use_llm():
+            draft = draft_with_openrouter(
+                spark_text=spark_text,
+                outline=outline,
+                target_words=target,
+                style_name=self.style_name,
+            )
+            if draft:
+                self.last_used_llm = True
+                # Do not run style draft templates on LLM prose — they mangle it.
+                return draft
+
+        draft = expand_to_prose(outline, spark=spark, target_words=target)
+
         if self.style_processor and self.style_processor.draft_template:
             draft = self.style_processor.process_draft(draft)
-        
+
         return draft
 
     def compress(self, draft: str) -> str:
         """
-        Smart compression: preserve meaning while enforcing word limit.
-        Every word must earn its spot - strict word count enforcement.
+        Enforce upper word limit. LLM drafts: soft truncate only.
+        Rule-based drafts: existing smart compression path.
         """
-        # First pass: optimize word choice and remove fillers
-        draft = optimize_word_choice(draft)
-        from .word_choice import remove_fillers
-        draft = remove_fillers(draft)
-        
-        # Use style-specific compression if available
+        target = self.style_processor.target_words if self.style_processor else self.max_words
+        if count_words(draft) <= target:
+            return draft
+
+        # Preserve LLM prose — no heuristic rewriter
+        if self.last_used_llm:
+            return truncate_to_word_count(draft, target)
+
         if self.style_processor:
             compressed = self.style_processor.process_compression(draft)
         else:
             compressed = smart_compress(draft, self.max_words, preserve_meaning=True)
-        
-        # Validate word count
+
         word_count = count_words(compressed)
-        target = self.style_processor.target_words if self.style_processor else self.max_words
-        
         if word_count > target:
-            # Final aggressive compression
             compressed = smart_compress(compressed, target, preserve_meaning=False)
             word_count = count_words(compressed)
             if word_count > target:
-                # Last resort: truncate
-                words = compressed.split()
-                compressed = ' '.join(words[:target])
-                if compressed and compressed[-1] not in '.!?':
-                    compressed += '.'
-        
+                compressed = truncate_to_word_count(compressed, target)
+
         return compressed
 
     def polish(
@@ -132,66 +158,35 @@ class FlashFictionPipeline:
         include_ambiguity: bool = True,
         include_symbolism: bool = False,
     ) -> str:
-        """Final pass: focus on resonance, ambiguity, and impact."""
+        """Light finish. LLM drafts pass through untouched (length already enforced)."""
+        _ = (include_sensory, include_metaphor, include_ambiguity, include_symbolism)
         polished = draft.strip()
-        
-        # Apply literary devices
-        if self.enable_literary_devices:
-            polished = inject_literary_devices(
-                polished,
-                include_sensory=include_sensory,
-                include_metaphor=include_metaphor,
-                include_ambiguity=include_ambiguity,
-                include_symbolism=include_symbolism,
-            )
-        
-        # Apply voice and style
+
+        if self.last_used_llm:
+            return polished
+
         polished = apply_voice_style(
             polished,
             voice=self.voice,
             tone=self.tone,
             pacing=self.pacing,
         )
-        
-        # Layer themes
-        if self.enable_themes:
-            theme = identify_theme(polished)
-            polished = layer_themes(
-                polished,
-                theme=theme,
-                add_subtext_layer=True,
-                create_resonance_pattern=True,
-            )
-        
-        # Final word choice optimization
-        polished = optimize_word_choice(polished)
-        
-        # Apply style-specific polish
+
         if self.style_processor and self.style_processor.polish_strategy:
             polished = self.style_processor.process_polish(polished, self)
-        
-        # Ensure still under word limit after enhancements
-        # Every word must earn its spot - strict enforcement
+
         target_words = self.style_processor.target_words if self.style_processor else self.max_words
         word_count = count_words(polished)
-        
+
         if word_count > target_words:
-            # Aggressive compression to meet target
             polished = smart_compress(polished, target_words, preserve_meaning=True)
             word_count = count_words(polished)
-            
             if word_count > target_words:
-                # More aggressive compression
                 polished = smart_compress(polished, target_words, preserve_meaning=False)
                 word_count = count_words(polished)
-                
                 if word_count > target_words:
-                    # Last resort: truncate to exact word count
-                    words = polished.split()
-                    polished = ' '.join(words[:target_words])
-                    if polished and polished[-1] not in '.!?':
-                        polished += '.'
-        
+                    polished = truncate_to_word_count(polished, target_words)
+
         return polished.strip()
 
     def run(
@@ -205,7 +200,7 @@ class FlashFictionPipeline:
         """Orchestrate pipeline from spark to polished draft."""
         spark = self.capture_spark(idea)
         outline = self.micro_outline(spark)
-        draft = self.draft(outline)
+        draft = self.draft(outline, spark=spark)
         compressed = self.compress(draft)
         return self.polish(
             compressed,
