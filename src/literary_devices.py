@@ -3,7 +3,7 @@ Literary device injection for enhanced creativity and resonance.
 """
 import random
 from typing import List, Dict, Optional
-from .text_utils import split_sentences, join_sentences, insert_sentence, modify_sentence, clean_whitespace
+from .text_utils import split_sentences, join_sentences, insert_sentence
 
 
 # Sensory detail templates
@@ -92,14 +92,14 @@ def add_sensory_detail(text: str, sense: Optional[str] = None, context: Optional
         "movement": random.choice(["danced", "crept", "spread"]),
         "sound": random.choice(["whisper", "crack", "rustle", "hum"]),
         "source": random.choice(["wind", "footsteps", "breath"]),
-        "noise": random.choice(["A sound", "A noise", "Something"]),
+        "noise": random.choice(["sound", "noise", "murmur"]),
         "space": random.choice(["the room", "the air", "the distance"]),
         "texture": random.choice(["rough", "smooth", "cold", "warm"]),
         "surface": random.choice(["skin", "fabric", "wood", "stone"]),
         "feeling": random.choice(["rough", "smooth", "cold"]),
         "material": random.choice(["fabric", "metal", "wood"]),
         "context": random.choice(["hand", "fingers", "touch"]),
-        "odor": random.choice(["A smell", "An odor", "A scent"]),
+        "odor": random.choice(["smell", "odor", "scent"]),
         "fragrance": random.choice(["The scent", "The aroma"]),
         "memory": random.choice(["the past", "childhood", "home"]),
         "flavor": random.choice(["metal", "salt", "bitter", "sweet"]),
@@ -107,10 +107,9 @@ def add_sensory_detail(text: str, sense: Optional[str] = None, context: Optional
         "taste": random.choice(["metal", "salt", "bitter", "sweet"]),
     }
     
-    sensory_phrase = template.format(**details)
-    
-    # Insert into text (add at end of first sentence)
-    return modify_sentence(text, 0, f". {sensory_phrase.capitalize()}.", position="end")
+    sensory_phrase = template.format(**details).capitalize()
+    # New sentence, so the period is punctuation rather than its own word.
+    return insert_sentence(text, sensory_phrase, after_sentence=0)
 
 
 def add_metaphor(text: str, subject: Optional[str] = None) -> str:
@@ -149,10 +148,8 @@ def add_metaphor(text: str, subject: Optional[str] = None) -> str:
     ]
     
     comparison = random.choice(comparisons)
-    metaphor = template.format(subject=subject, comparison=comparison)
-    
-    # Add to text (insert after first sentence)
-    return modify_sentence(text, 0, f". {metaphor.capitalize()}.", position="end")
+    metaphor = template.format(subject=subject, comparison=comparison).capitalize()
+    return insert_sentence(text, metaphor, after_sentence=0)
 
 
 def add_ambiguity(text: str, level: int = 1) -> str:
