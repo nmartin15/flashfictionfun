@@ -54,13 +54,15 @@ def _build_prompt(
     style_name: Optional[str] = None,
 ) -> str:
     style_line = f'Write in a "{style_name}" mode.' if style_name and style_name.lower() != "default" else ""
-    # Soft hints only — rigid template beats made stories feel mechanical
-    hints = []
-    if outline.get("conflict"):
-        hints.append(f"- Emotional pressure may involve: {outline['conflict']}")
-    if outline.get("resolution"):
-        hints.append(f"- Ending may lean toward: {outline['resolution']}")
-    hints_block = "\n".join(hints) if hints else "- Invent a sharp conflict and a earned turn from the spark."
+    # The spark is the source of truth. Generic conflict hints invented
+    # rifts (a stern parent, a betrayal) that the spark never stated.
+    _ = outline
+    hints_block = """- Stay faithful to the spark. Do not contradict it or add a rift it does not state.
+- Read plain language plainly. "Left with" or "came with" family means they went together.
+- People named as family or companions are supportive unless the spark says otherwise: proud, present, encouraging.
+- Pressure comes from the effort itself, a new place, a contest, ambition. Not from loved ones turning against her.
+- Tenor: warm and forward. Nerve, pride, and belonging. Not shame, rejection, or a family fight.
+- If the spark itself is dark, stay with that darkness. Do not sweeten a spark that asks for it."""
 
     low = max(250, int(target_words * 0.85))
     return f"""Write one complete flash fiction story from this spark:
@@ -74,18 +76,19 @@ Length: {low}–{target_words} words. Hit that band.
 Craft notes (use as inspiration, not lines to paste):
 {hints_block}
 
-Immersion (do this hard — flash is short, so every sense must work):
+Immersion (do this hard. Flash is short, so every sense must work):
 - Put the reader in the body: temperature on skin, grit under nails, weight in the chest.
-- Smell: dust, rain, metal, perfume, smoke, food — whatever the scene earns.
+- Smell: dust, rain, metal, perfume, smoke, food, whatever the scene earns.
 - Taste when it fits: blood, salt, coffee, ash, the air itself.
-- Sound: not just dialogue — breath, floorboards, distant traffic, silence that presses.
-- Sight: light quality, color, texture, small concrete objects — not vague "beauty."
+- Sound: not just dialogue. Include breath, floorboards, distant traffic, silence that presses.
+- Sight: light quality, color, texture, small concrete objects, not vague "beauty."
 - Prefer one sharp sensory hit over three vague adjectives.
 
 Requirements:
 - Full story: character, desire/pressure, turn, ending that lands.
-- Present scene and action — never synopsis ("she realizes…", "the story shows…").
+- Present scene and action, never synopsis ("she realizes…", "the story shows…").
 - Natural paragraphs. No title, no bullets, no word count, no commentary.
+- Do not use em dashes. Use commas or periods instead.
 - Output the story text only.
 """
 
@@ -129,7 +132,9 @@ def draft_with_openrouter(
                     "You write excellent flash fiction: compressed, concrete, emotionally precise. "
                     "Bring the reader into the body of the scene through smell, taste, touch, sound, and sight. "
                     "Prefer lived sensation and action over abstract emotion labels. "
-                    "Never narrate your process."
+                    "Honor the facts in the spark, including who is on the character's side. "
+                    "When the spark is about drive, arrival, and family who came along, keep the tenor warm and affirmative. "
+                    "Never narrate your process. Never use em dashes. Use commas or periods."
                 ),
             },
             {

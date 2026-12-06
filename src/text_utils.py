@@ -59,6 +59,18 @@ def join_sentences(sentences: List[str], separator: str = '. ') -> str:
     return result
 
 
+def remove_em_dashes(text: str) -> str:
+    """Replace em dashes with commas. Paragraph breaks stay intact."""
+    if not text:
+        return text
+    text = text.replace("\u2014", ", ")
+    text = re.sub(r"[^\S\n]*,[^\S\n]*", ", ", text)
+    text = re.sub(r"(?:,\s*){2,}", ", ", text)
+    text = re.sub(r"([.!?])\s*,\s*", r"\1 ", text)
+    text = re.sub(r"[^\S\n]{2,}", " ", text)
+    return text.strip()
+
+
 def clean_whitespace(text: str) -> str:
     """
     Clean up extra whitespace in text.

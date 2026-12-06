@@ -9,7 +9,7 @@ from pathlib import Path
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.text_utils import format_template
+from src.text_utils import format_template, remove_em_dashes
 
 
 class TestFormatTemplate(unittest.TestCase):
@@ -76,6 +76,19 @@ class TestFormatTemplate(unittest.TestCase):
         defaults = {}
         result = format_template(template, defaults)
         self.assertEqual(result, "Hello World")
+
+
+class TestRemoveEmDashes(unittest.TestCase):
+    """Generated prose must not keep em dashes."""
+
+    def test_replaces_em_dash_with_comma(self):
+        result = remove_em_dashes("She waited—then she left. A door — a verdict.")
+        self.assertNotIn("\u2014", result)
+        self.assertEqual(result, "She waited, then she left. A door, a verdict.")
+
+    def test_keeps_paragraph_breaks(self):
+        result = remove_em_dashes("First line—still here.\n\nSecond—line.")
+        self.assertEqual(result, "First line, still here.\n\nSecond, line.")
 
 
 if __name__ == '__main__':

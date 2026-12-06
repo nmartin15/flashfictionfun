@@ -168,7 +168,7 @@ def add_double_meaning(text: str, phrase: str, alternative_meaning: str) -> str:
     Returns:
         Text with double meaning added
     """
-    double_meaning_sentence = f"{phrase.capitalize()} — {alternative_meaning}."
+    double_meaning_sentence = f"{phrase.capitalize()}, {alternative_meaning}."
     return insert_sentence(text, double_meaning_sentence, before_last=True)
 
 

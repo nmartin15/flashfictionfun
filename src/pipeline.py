@@ -12,7 +12,7 @@ from .resolution import generate_resolution, match_resolution_to_conflict, Resol
 from .compression import smart_compress, count_words
 from .drafting import expand_to_prose
 from .llm import draft_with_openrouter, is_llm_configured
-from .text_utils import truncate_to_word_count
+from .text_utils import remove_em_dashes, truncate_to_word_count
 from .voice import apply_voice_style, NarrativeVoice, Tone
 
 if TYPE_CHECKING:
@@ -163,7 +163,7 @@ class FlashFictionPipeline:
         polished = draft.strip()
 
         if self.last_used_llm:
-            return polished
+            return remove_em_dashes(polished)
 
         polished = apply_voice_style(
             polished,
@@ -187,7 +187,7 @@ class FlashFictionPipeline:
                 if word_count > target_words:
                     polished = truncate_to_word_count(polished, target_words)
 
-        return polished.strip()
+        return remove_em_dashes(polished)
 
     def run(
         self,

@@ -85,7 +85,7 @@ def _beat_sentences(
     setting_np = _with_article(setting)
 
     if conflict_clause and not conflict_clause[0].isupper():
-        conflict_line = f"Pressure gathers around the moment—{conflict_clause}."
+        conflict_line = f"Pressure gathers around the moment, {conflict_clause}."
     else:
         conflict_line = conflict_clause + (
             "." if conflict_clause and not conflict_clause.endswith((".", "!", "?")) else ""
@@ -110,7 +110,7 @@ def _beat_sentences(
         "A choice sits in the body before it sits in the mouth.",
     ]
     turn = [
-        "Then the truth of it lands—not as thunder, but as a detail that cannot be unread.",
+        "Then the truth of it lands, not as thunder, but as a detail that cannot be unread.",
         f"What they wanted from {subject_np} and what {subject_np} offers are no longer the same shape.",
         "The past does not ask permission; it simply arrives carrying its own weather.",
     ]
@@ -145,7 +145,7 @@ def _filler_pool(subject: str, setting: str, spark_text: str) -> List[str]:
         "Details collect like iron filings around a hidden magnet.",
         "They could leave. They do not leave. That is the whole plot for a while.",
         "When they finally move, the motion is smaller than the feeling that caused it.",
-        f"The spark of it—{spark_text.rstrip('.')}—refuses to stay ornamental.",
+        f"The spark of it, {spark_text.rstrip('.')}, refuses to stay ornamental.",
         "By the time understanding arrives, it has already altered the room.",
     ]
     random.shuffle(pool)

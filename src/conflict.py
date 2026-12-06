@@ -171,7 +171,7 @@ def escalate_conflict(base_conflict: Dict[str, str], escalation_level: int = 1) 
         current_intensity = intensity_map.get(current_intensity, current_intensity)
     
     escalated["intensity"] = current_intensity.value
-    escalated["description"] = f"{escalated['description']} — escalating tension"
+    escalated["description"] = f"{escalated['description']}, escalating tension"
     
     return escalated
 
@@ -197,7 +197,7 @@ def create_conflict_scaffold(spark: str) -> Dict[str, str]:
         conflict_type = ConflictType.EXTERNAL
     elif any(word in spark_lower for word in ["choose", "decide", "right", "wrong"]):
         conflict_type = ConflictType.MORAL
-    elif any(word in spark_lower for word in ["with", "between", "relationship"]):
+    elif any(word in spark_lower for word in ["betrayal", "argument", "estranged", "relationship"]):
         conflict_type = ConflictType.INTERPERSONAL
     
     # Generate conflict
